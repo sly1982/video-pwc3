@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PwC Express — Promoted Edition</title>
+  <meta name="description" content="Mobile‑first page with Matrix‑style background, Marrakech palette, avatar centerpiece, and voice narration." />
+  <style>
+    :root{
+      --night:#0B1D1A;       /* desert night */
+      --teal:#0E6B65;        /* deep teal / zellige */
+      --terracotta:#C9652A;  /* medina wall */
+      --ochre:#C97D2A;       /* souk lantern */
+      --sand:#EAD9B0;        /* light accent */
+      --pwc:#D04A02;         /* PwC orange hint */
+    }
+    html,body{height:100%;margin:0;background:var(--night);color:white;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;}
+    .wrap{position:relative;isolation:isolate;min-height:100dvh;display:flex;flex-direction:column;}
+
+    /* Matrix canvas background */
+    #matrix{
+      position:fixed;inset:0;z-index:-1;background:radial-gradient(1200px 600px at 70% 10%, rgba(201,125,42,.18), transparent 60%),
+                                    radial-gradient(800px 500px at 20% 80%, rgba(14,107,101,.25), transparent 60%),
+                                    radial-gradient(600px 400px at 80% 80%, rgba(217,83,12,.18), transparent 60%),
+                                    var(--night);
+      filter: saturate(1.05) contrast(1.05);
+    }
+
+    header{
+      padding: clamp(12px,3.5vw,24px) 16px 0 16px;
+      text-align:center;
+    }
+    .title{
+      font-weight: 800;
+      line-height:1.05;
+      letter-spacing:.2px;
+      font-size: clamp(24px,5.8vw,40px);
+      margin: 12px auto;
+      text-shadow: 0 2px 14px rgba(0,0,0,.55), 0 0 40px rgba(201,125,42,.25);
+    }
+    .subtitle{font-size:clamp(12px,3.2vw,14px);opacity:.85;margin-top:6px}
+
+    .stage{flex:1;display:grid;place-items:center;padding:24px}
+
+    .avatar{
+      width:min(68vw,340px);aspect-ratio:1/1;border-radius:50%;
+      background: conic-gradient(from 180deg, rgba(201,125,42,.35), rgba(14,107,101,.35), rgba(217,83,12,.35), rgba(201,125,42,.35));
+      padding:6px; box-shadow:0 0 0 2px rgba(255,255,255,.06), 0 8px 50px rgba(0,0,0,.45), 0 0 80px rgba(14,107,101,.2) inset;
+      position:relative; overflow:hidden; animation: glow 6s ease-in-out infinite;
+    }
+    @keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(14,107,101,.0))}50%{filter:drop-shadow(0 0 24px rgba(14,107,101,.35))}}
+
+    .avatar-inner{
+      position:absolute;inset:10px;border-radius:50%;
+      background: radial-gradient(40% 50% at 50% 25%, rgba(255,255,255,.14), transparent),
+                  linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,.85));
+      display:grid;place-items:center;overflow:hidden;
+    }
+
+    /* Simple hooded silhouette (editable / replaceable with a real video) */
+    .avatar svg{width:74%;height:auto;opacity:.95;animation: breathe 5.5s ease-in-out infinite;}
+    @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(2px) scale(1.01)}}
+
+    .controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+    .btn{
+      -webkit-tap-highlight-color:transparent;cursor:pointer;user-select:none;border:0;border-radius:999px; padding:12px 18px;font-weight:700;
+      background:linear-gradient(135deg,var(--pwc),var(--terracotta)); color:white; box-shadow:0 6px 24px rgba(0,0,0,.35);
+      transition: transform .12s ease, box-shadow .12s ease, opacity .2s ease; font-size: clamp(14px,4vw,16px);
+    }
+    .btn:active{ transform: translateY(1px) scale(.995); box-shadow:0 4px 18px rgba(0,0,0,.4)}
+    .btn.secondary{ background:linear-gradient(135deg, rgba(14,107,101,.85), rgba(11,29,26,.95)); border:1px solid rgba(234,217,176,.18)}
+    .hint{opacity:.8;font-size:12px;margin-top:10px;text-align:center}
+
+    footer{padding:20px 16px 28px 16px;text-align:center;opacity:.8;font-size:12px}
+    .ok{color:var(--sand)}
+
+    /* Safe area spacing for notches */
+    .pad{padding-bottom:env(safe-area-inset-bottom)}
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <div class="wrap pad">
+    <header>
+      <div class="title">PwC Express — Promoted Edition</div>
+      <div class="subtitle">Mobile preview • Tap Start to hear the briefing</div>
+    </header>
+
+    <main class="stage">
+      <div class="avatar" aria-hidden="true">
+        <div class="avatar-inner">
+          <!-- Replace this SVG block with a <video> tag if you have a rendered avatar clip. -->
+          <svg viewBox="0 0 200 200" role="img" aria-label="Hooded avatar silhouette">
+            <defs>
+              <linearGradient id="hood" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%" stop-color="#0E6B65"/>
+                <stop offset="100%" stop-color="#0B1D1A"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="96" fill="none" stroke="rgba(234,217,176,.12)" stroke-width="2" />
+            <path d="M100 24c-22 0-45 26-53 60 16-14 34-22 53-22s37 8 53 22c-8-34-31-60-53-60z" fill="url(#hood)"/>
+            <path d="M58 96c6 34 22 56 42 56s36-22 42-56c-12-8-26-12-42-12s-30 4-42 12z" fill="#071412"/>
+            <path d="M74 110c6 6 16 10 26 10s20-4 26-10c-8-10-18-16-26-16s-18 6-26 16z" fill="#0B1D1A"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btnStart" class="btn">▶︎ Start Briefing</button>
+        <button id="btnStop" class="btn secondary" hidden>■ Stop</button>
+      </div>
+      <div class="hint">Audio autoplay on iOS/Android requires a tap. No text is shown — only voice.</div>
+
+      <!-- Optional: If you have a pre-recorded voice-over, place pwc-briefing.mp3 next to this file and uncomment below. -->
+      <!-- <audio id="vo" preload="auto" src="pwc-briefing.mp3"></audio> -->
+    </main>
+
+    <footer>
+      <span class="ok">Tip:</span> Replace the SVG with your own avatar video (<code>&lt;video playsinline muted autoplay loop&gt;</code>), and/or swap TTS for an MP3 for consistent voice.
+    </footer>
+  </div>
+
+  <script>
+    // ===== Matrix Rain Background =====
+    (function(){
+      const c = document.getElementById('matrix');
+      const ctx = c.getContext('2d');
+      const palette = ['#C97D2A','#C9652A','#0E6B65','#EAD9B0'];
+      const glyphs = 'アカサタナハマヤラワ0123456789אבגדדהוזחטكلمنتسش0123456789';
+      let w, h, cols, drops;
+      const DPR = Math.max(1, Math.min(2, window.devicePixelRatio||1));
+
+      function resize(){
+        w = c.width = Math.floor(window.innerWidth * DPR);
+        h = c.height = Math.floor(window.innerHeight * DPR);
+        ctx.scale(DPR, DPR);
+        cols = Math.floor(window.innerWidth / 14);
+        drops = Array(cols).fill(0).map(()=> Math.random()*window.innerHeight);
+      }
+      window.addEventListener('resize', resize, {passive:true});
+      resize();
+
+      function draw(){
+        ctx.setTransform(1,0,0,1,0,0);
+        ctx.fillStyle = 'rgba(11,29,26,0.08)';
+        ctx.fillRect(0,0,window.innerWidth,window.innerHeight);
+        ctx.font = '14px monospace';
+        for(let i=0;i<cols;i++){
+          const x = i*14;
+          const y = drops[i];
+          const char = glyphs[Math.floor(Math.random()*glyphs.length)];
+          ctx.fillStyle = palette[i%palette.length];
+          ctx.fillText(char, x, y);
+          drops[i] = y > window.innerHeight + Math.random()*200 ? -Math.random()*200 : y + (10 + Math.random()*16);
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // ===== Voice Narration (Web Speech API fallback to <audio>) =====
+    const script = `Congratulations. If you're here, it means you've been promoted and you're among the lucky select few chosen to experience a PwC Express unlike any other, in the heart of Marrakech. Today, you'll rely on your eyes, your ears, your instinct, and your team cohesion… in a way you won't expect. The meeting point is by the MOSK. Everything will be explained on site: the run of show, the roles, the scope, the guidelines. No need to know more for now.... Keep an open mind; some surprises only reveal themselves at the last moment. During the experience, stay true to our values: Integrity, Make a Difference, Care, Work Together, Reimagine the Possible. How you show up will matter as much as what you do. A few simple pointers to make the most of the adventure: stay together. Walk, don't run. Respect the residents, shopkeepers, and places. Listen to the Game Masters and follow their directions. If something seems risky, refrain and notify us. Full fair play... no cheating. Preserve the heritage: do not move anything, do not force anything. And above all: keep smiling. Upon arrival, you will collect your kit, listen to the briefing, then wait for the starting signal. Ready to see the medina differently? Welcome to PwC Express — Promoted Edition.`
+
+    const btnStart = document.getElementById('btnStart');
+    const btnStop  = document.getElementById('btnStop');
+    // const vo = document.getElementById('vo'); // Uncomment if using MP3 fallback
+
+    let utterance = null;
+    let speaking = false;
+
+    function pickVoice(targetGender='male'){
+      const voices = speechSynthesis.getVoices();
+      if(!voices || !voices.length) return null;
+      const candidates = voices.filter(v=> /en/i.test(v.lang));
+      // Heuristic names that often map to a deeper male timbre across platforms
+      const preferredNames = ['Microsoft Guy','Microsoft David','Google UK English Male','Alex','Daniel','English (United States)'];
+      let best = candidates.find(v=> preferredNames.some(n=> (v.name||'').includes(n)) ) || candidates[0];
+      return best || null;
+    }
+
+    function startSpeech(){
+      if (speaking) return;
+      // If you prefer a consistent voice, replace this whole block with the MP3 approach.
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+        utterance = new SpeechSynthesisUtterance(script);
+        const setVoice = () => {
+          const v = pickVoice('male');
+          if (v) utterance.voice = v;
+          utterance.rate = 0.9; // slower, more deliberate
+          utterance.pitch = 0.9; // slightly deeper
+          utterance.volume = 1.0;
+          utterance.onend = stopSpeech;
+          speechSynthesis.speak(utterance);
+          speaking = true;
+          btnStart.hidden = true; btnStop.hidden = false;
+        };
+        // Some browsers populate voices async
+        if (speechSynthesis.getVoices().length === 0) {
+          speechSynthesis.onvoiceschanged = setVoice;
+        } else {
+          setVoice();
+        }
+      } else {
+        // Fallback to MP3 if provided
+        // if (vo) { vo.play(); speaking = true; btnStart.hidden = true; btnStop.hidden = false; }
+        alert('Your browser does not support text‑to‑speech. Please add an MP3 voice‑over and uncomment the <audio> tag.');
+      }
+    }
+
+    function stopSpeech(){
+      speaking = false;
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      // if (vo) { vo.pause(); vo.currentTime = 0; }
+      btnStart.hidden = false; btnStop.hidden = true;
+    }
+
+    btnStart.addEventListener('click', startSpeech);
+    btnStop.addEventListener('click', stopSpeech);
+
+    // Helpful: pause TTS when navigating away
+    window.addEventListener('pagehide', ()=> speechSynthesis && speechSynthesis.cancel());
+  </script>
+</body>
+</html>
